@@ -287,7 +287,13 @@ pub fn format_fs_kind(k: FsKind) -> String {
         FsKind::LinuxSwap => "Linux swap".into(),
         FsKind::Iso9660 => "ISO 9660".into(),
         FsKind::Squashfs => "SquashFS".into(),
-        FsKind::Unknown => "unknown".into(),
+        FsKind::Bcachefs => "bcachefs".into(),
+        FsKind::Xfs => "XFS".into(),
+        FsKind::Btrfs => "Btrfs".into(),
+        FsKind::Erofs => "EROFS".into(),
+        // FsKind is non-exhaustive; a variant added upstream shows as
+        // unknown until it gets a label here.
+        _ => "unknown".into(),
     }
 }
 
@@ -562,6 +568,9 @@ mod tests {
             },
             label: Some("EFI".into()),
             uuid: Some(guid),
+            slot: None,
+            issues: 0,
+            available_length: 100 * 1024 * 1024,
         };
         let info = make_part_info(1, &p, Some(FsKind::Fat32));
         assert_eq!(info.index, 1);
@@ -587,6 +596,9 @@ mod tests {
             },
             label: None,
             uuid: None,
+            slot: None,
+            issues: 0,
+            available_length: 10 * 1024 * 1024,
         };
         let info = make_part_info(2, &p, None);
         assert_eq!(info.kind_label, "Linux filesystem");
@@ -605,6 +617,9 @@ mod tests {
             kind: PartitionKind::Whole,
             label: None,
             uuid: None,
+            slot: None,
+            issues: 0,
+            available_length: 1024,
         };
         let info = make_part_info(0, &p, None);
         assert_eq!(info.kind_label, "Whole device");
@@ -623,6 +638,9 @@ mod tests {
             },
             label: None,
             uuid: None,
+            slot: None,
+            issues: 0,
+            available_length: 1024 * 512,
         };
         let info = make_part_info(1, &p, None);
         assert!(info.bootable);
@@ -645,6 +663,9 @@ mod tests {
             },
             label: None,
             uuid: Some(guid),
+            slot: None,
+            issues: 0,
+            available_length: 100 << 20,
         };
         let info = make_part_info(1, &p, None);
         assert!(info.bootable);

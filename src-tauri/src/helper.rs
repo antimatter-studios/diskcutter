@@ -194,13 +194,8 @@ pub fn run_helper(args: &[String]) -> i32 {
         match source::open_streaming_with_log(Path::new(&image), &job_log) {
             Ok(v) => v,
             Err(e) => {
-                let code = if e.kind() == std::io::ErrorKind::InvalidInput {
-                    "EUNSUPPORTED"
-                } else {
-                    "EIMAGE"
-                };
                 emit(&HelperMessage::Error {
-                    error_code: code.into(),
+                    error_code: image_open_error_code(&e).into(),
                     error_message: format!("open image: {e}"),
                 });
                 return 1;
@@ -278,15 +273,8 @@ pub fn run_helper(args: &[String]) -> i32 {
     let dev_writer = match device_io.open_write(Path::new(&target)) {
         Ok(w) => w,
         Err(e) => {
-            let code = if e.raw_os_error() == Some(1)
-                || e.kind() == std::io::ErrorKind::PermissionDenied
-            {
-                "ENEEDS_FDA"
-            } else {
-                "ETARGET"
-            };
             emit(&HelperMessage::Error {
-                error_code: code.into(),
+                error_code: open_error_code(&e, "ETARGET").into(),
                 error_message: format!("open target: {e}"),
             });
             return 1;
@@ -427,7 +415,7 @@ pub fn run_helper(args: &[String]) -> i32 {
         Ok(v) => v,
         Err(e) => {
             emit(&HelperMessage::Error {
-                error_code: "EIMAGE".into(),
+                error_code: image_open_error_code(&e).into(),
                 error_message: format!("reopen image: {e}"),
             });
             return 1;
@@ -680,15 +668,8 @@ pub fn run_helper_capture(args: &[String]) -> i32 {
     let mut dev_reader = match device_io.open_read(Path::new(&source)) {
         Ok(r) => r,
         Err(e) => {
-            let code = if e.raw_os_error() == Some(1)
-                || e.kind() == std::io::ErrorKind::PermissionDenied
-            {
-                "ENEEDS_FDA"
-            } else {
-                "ETARGET"
-            };
             emit(&CaptureMessage::Error {
-                error_code: code.into(),
+                error_code: open_error_code(&e, "ETARGET").into(),
                 error_message: format!("open source: {e}"),
             });
             return 1;
@@ -750,6 +731,31 @@ pub fn run_helper_capture(args: &[String]) -> i32 {
             });
             1
         }
+    }
+}
+
+/// Error code for a failed open in the root helper.
+///
+/// macOS privacy protection refuses the helper with EPERM when it lacks
+/// Full Disk Access. That happens for raw devices, and also for images in
+/// ~/Downloads, ~/Desktop, ~/Documents and similar folders, even though the
+/// app itself can read a file the user picked. ENEEDS_FDA makes the UI open
+/// System Settings and explain the fix; any other failure keeps `fallback`.
+fn open_error_code(e: &std::io::Error, fallback: &'static str) -> &'static str {
+    if e.raw_os_error() == Some(libc::EPERM) || e.kind() == std::io::ErrorKind::PermissionDenied {
+        "ENEEDS_FDA"
+    } else {
+        fallback
+    }
+}
+
+/// Error code for a failed open of the source image. An unrecognised
+/// format stays EUNSUPPORTED; a privacy refusal becomes ENEEDS_FDA.
+fn image_open_error_code(e: &std::io::Error) -> &'static str {
+    if e.kind() == std::io::ErrorKind::InvalidInput {
+        "EUNSUPPORTED"
+    } else {
+        open_error_code(e, "EIMAGE")
     }
 }
 
@@ -1114,6 +1120,40 @@ mod tests {
         let mut keys: Vec<&str> = mm_obj.keys().map(String::as_str).collect();
         keys.sort();
         assert_eq!(keys, vec!["actual", "byte_offset", "expected", "lba"]);
+    }
+
+    #[test]
+    fn open_error_code_maps_eperm_to_needs_fda() {
+        // macOS privacy protection refuses the root helper with EPERM when
+        // the image sits in ~/Downloads, ~/Desktop, ~/Documents, etc.
+        // That must reach the UI as ENEEDS_FDA so it opens System Settings.
+        let eperm = std::io::Error::from_raw_os_error(1);
+        assert_eq!(open_error_code(&eperm, "EIMAGE"), "ENEEDS_FDA");
+        assert_eq!(open_error_code(&eperm, "ETARGET"), "ENEEDS_FDA");
+    }
+
+    #[test]
+    fn open_error_code_maps_permission_denied_to_needs_fda() {
+        let denied = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        assert_eq!(open_error_code(&denied, "EIMAGE"), "ENEEDS_FDA");
+    }
+
+    #[test]
+    fn open_error_code_keeps_fallback_for_other_errors() {
+        let missing = std::io::Error::from(std::io::ErrorKind::NotFound);
+        assert_eq!(open_error_code(&missing, "EIMAGE"), "EIMAGE");
+        assert_eq!(open_error_code(&missing, "ETARGET"), "ETARGET");
+    }
+
+    #[test]
+    fn image_open_error_code_keeps_unsupported_format() {
+        let unsupported =
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "unsupported image format");
+        assert_eq!(image_open_error_code(&unsupported), "EUNSUPPORTED");
+        let eperm = std::io::Error::from_raw_os_error(1);
+        assert_eq!(image_open_error_code(&eperm), "ENEEDS_FDA");
+        let other = std::io::Error::other("boom");
+        assert_eq!(image_open_error_code(&other), "EIMAGE");
     }
 
     #[test]

@@ -56,61 +56,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "am-fs-core"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b39d11cb296ca7e9426a5a8ad63ea7c272400aebfdca978e7baed809058206fc"
-
-[[package]]
-name = "am-img-qcow2"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2f918439e7e1f51f62ac6e51c2eb4cdbb301d5cbeb06c5f515c4029a0667ddf"
-dependencies = [
- "am-fs-core",
- "flate2",
- "ruzstd",
-]
-
-[[package]]
-name = "am-img-vhd"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca17ccc90be0dd909d87cea6cca635be413368e23d144a8a3a9ae9d1bb2c9309"
-dependencies = [
- "am-fs-core",
-]
-
-[[package]]
-name = "am-img-vhdx"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ed98d37185f5bb567437dbeaf4db9559038525885ac1694c4003017059ab50a"
-dependencies = [
- "am-fs-core",
- "crc32c",
-]
-
-[[package]]
-name = "am-img-vmdk"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cbf2777ac4bc1e2a4f98a79ffbe221107f04afb6ddffd0be831b99c3d8a481c0"
-dependencies = [
- "am-fs-core",
-]
-
-[[package]]
-name = "am-partitions"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39424e0d798f510918c8126bd8ab7c5fc8c84124c81989bc6c04542a4d7b8f84"
-dependencies = [
- "am-fs-core",
- "crc32fast",
-]
-
-[[package]]
 name = "android_system_properties"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -802,12 +747,6 @@ dependencies = [
 name = "diskcutter"
 version = "2026.6.2-0"
 dependencies = [
- "am-fs-core",
- "am-img-qcow2",
- "am-img-vhd",
- "am-img-vhdx",
- "am-img-vmdk",
- "am-partitions",
  "bzip2 0.6.1",
  "crossbeam-channel",
  "flate2",
@@ -815,6 +754,12 @@ dependencies = [
  "plist",
  "reqwest",
  "rusqlite",
+ "rust-disk-partitions",
+ "rust-fs-core",
+ "rust-img-qcow2",
+ "rust-img-vhd",
+ "rust-img-vhdx",
+ "rust-img-vmdk",
  "rustls",
  "semver",
  "serde",
@@ -3117,6 +3062,62 @@ dependencies = [
  "hashlink",
  "libsqlite3-sys",
  "smallvec",
+]
+
+[[package]]
+name = "rust-disk-partitions"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6350f8ee03c07032101193603255746e7e911f34d1a7c1e985604270abf4076d"
+dependencies = [
+ "crc32fast",
+ "rust-fs-core",
+]
+
+[[package]]
+name = "rust-fs-core"
+version = "0.3.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c73c72ed61d0d97993e46d1e4e5df6cd6c21a4dc05085e3eb5887766e0a8e7fa"
+
+[[package]]
+name = "rust-img-qcow2"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4f270cd662d4963790f51a014dc9cd976b069e7f4745f6cc6cce835b66963408"
+dependencies = [
+ "flate2",
+ "rust-fs-core",
+ "ruzstd",
+]
+
+[[package]]
+name = "rust-img-vhd"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3892b4d3bd16dfa6e04bab1daecfc0ecae257335a6f8d8deb1d63e1ca6457806"
+dependencies = [
+ "rust-fs-core",
+]
+
+[[package]]
+name = "rust-img-vhdx"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0a5ea444fc6eaad5b6bdae2c823b7a1d1a546ef6ed3ee82696b544f8a586938c"
+dependencies = [
+ "crc32c",
+ "rust-fs-core",
+]
+
+[[package]]
+name = "rust-img-vmdk"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6104807c477d30292ba610c209b4f2d3f12a823cbf45eace5ff61567e3bf9b28"
+dependencies = [
+ "flate2",
+ "rust-fs-core",
 ]
 
 [[package]]

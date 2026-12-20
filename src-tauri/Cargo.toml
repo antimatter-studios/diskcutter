@@ -35,12 +35,12 @@ xz2 = "0.1"
 bzip2 = "0.6"
 zstd = "0.13"
 zip = "2"
-am-img-qcow2 = "0.3"
-am-img-vhd = "0.2"
-am-img-vhdx = "0.2"
-am-img-vmdk = "0.2"
-am-fs-core = "0.2"
-am-partitions = "0.3"
+qcow2 = { package = "rust-img-qcow2", version = "0.6" }
+vhd = { package = "rust-img-vhd", version = "0.6" }
+vhdx = { package = "rust-img-vhdx", version = "0.6" }
+vmdk = { package = "rust-img-vmdk", version = "0.5" }
+fs-core = { package = "rust-fs-core", version = "0.3.11" }
+partitions = { package = "rust-disk-partitions", version = "0.7" }
 ureq = { version = "2", features = ["tls", "native-certs"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rustls = { version = "0.23", features = ["ring"] }

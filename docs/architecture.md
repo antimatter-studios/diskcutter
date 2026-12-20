@@ -97,7 +97,7 @@ co-exist:
    one at a time and yields raw bytes.
 2. **Container** (qcow2 / vhd / vhdx / vmdk) — random-access metadata;
    upstream crates expose `BlockRead`, which we wrap in
-   `BlockReadStreamer` (from `am-fs-core`) for the streaming Read
+   `BlockReadStreamer` (from `rust-fs-core`) for the streaming Read
    interface the burn pipeline wants.
 
 Dispatch is **extension first, magic second** — the magic-number fallback

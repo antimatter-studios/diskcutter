@@ -30,13 +30,13 @@ Update this file as work moves; it's the single source of truth.
 |---|---|---|
 | **SMART preflight** on target | landed (10712f9 on feat/smart-preflight) | `smart::check` parses `diskutil info -plist` SMARTStatus → 4-variant verdict, logged on every burn; `smart_check` Tauri command for future picker badge |
 | Pre-burn snapshot of target's partition table | landed (76a1f7f on main) by 2 | snapshot.rs: 4 MiB recovery dump w/ JSON header + sha256 verification on restore; 8 unit tests. (instance 1 also drafted on a feature branch — merge conflict; pick one when reconciling) |
-| Pre-burn partition inspection (source side) | landed (10f5acf on main) by 2 | inspect.rs uses am-partitions to parse MBR/GPT in raw image; `inspect_any()` dispatches to qcow2/vhd/vhdx/vmdk readers' BlockRead view for container formats |
-| Filesystem inspection per partition | landed (10f5acf on main) by 2 | `am-partitions::sniff::classify` identifies ext2/3/4, NTFS, exFAT, FAT16/32, HFS+, APFS, Linux swap, ISO 9660, SquashFS at the start of each partition |
+| Pre-burn partition inspection (source side) | landed (10f5acf on main) by 2 | inspect.rs uses rust-disk-partitions to parse MBR/GPT in raw image; `inspect_any()` dispatches to qcow2/vhd/vhdx/vmdk readers' BlockRead view for container formats |
+| Filesystem inspection per partition | landed (10f5acf on main) by 2 | `rust-disk-partitions` `sniff::classify` identifies ext2/3/4, NTFS, exFAT, FAT16/32, HFS+, APFS, Linux swap, ISO 9660, SquashFS at the start of each partition |
 | Bootability test (QEMU launch after verify) | landed (e839c71 on feat/qemu-test) by 1 | qemu.rs: detect qemu-system-x86_64/aarch64/i386, launch in -snapshot mode (read-only behaviour, writes to tmpfile), pragmatic verdict based on warmup-survival heuristic; qemu_check + qemu_test_image Tauri commands; 14 unit tests |
 | Forensic-grade burn record (JSON+Markdown export) | landed (b62ac0f on main) by 2 | forensic.rs: tamper-evident report w/ sha256 digest over canonical JSON; HostInfo + BurnSection + LogEntry; 11 unit tests. Tauri command wiring deferred. (instance 1 also claimed this — see notes; their version on a branch if any) |
 | Target-stick auto-detect ("what's on this stick already?") | planned | pre-burn, probe the *target* USB with the same inspect.rs used for sources; report e.g. "this stick currently has Ubuntu 24.04 installer + empty FAT32 partition" so user confirms the right overwrite. Reuses existing code |
 | Boot-mode detection (UEFI vs Legacy BIOS) | planned | sniff for `EFI/BOOT/BOOTX64.EFI` vs MBR boot code vs isolinux config; one sentence in the inspect panel that saves hours of "why won't this boot" debugging. Hooks into inspect.rs |
-| Encrypted-image refusal with real message | planned | qcow2's `crypt_method` is already exposed by am-img-qcow2's Header; surface in the inspect panel: "this image is encrypted — decrypt it before burning" with format-specific guidance |
+| Encrypted-image refusal with real message | planned | qcow2's `crypt_method` is already exposed by rust-img-qcow2's Header; surface in the inspect panel: "this image is encrypted — decrypt it before burning" with format-specific guidance |
 
 ## Pipeline / performance
 
